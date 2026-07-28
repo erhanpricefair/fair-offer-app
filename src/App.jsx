@@ -1,4 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { initAnalytics, track, getUtm, EVENTS } from "./lib/analytics";
+import { submitLead, submitInterest, submitFeedback } from "./lib/api";
+
+// Bumped whenever the numbers below change, so a stored lead can be traced back
+// to the exact model that produced the figures the user was shown.
+const ENGINE_VERSION = "v0.1.0";
+
+// The price we are probing. Nothing is charged — see the premium probe UI.
+// Stored in cents so a future price test is unambiguous.
+const PREMIUM_PROBE_PRICE_CENTS = 2900;
+
+// Stored verbatim against every lead. If this wording changes, the change is
+// recorded per-row, which is what makes an Australian Privacy Principles
+// request answerable a year from now.
+const CONSENT_TEXT =
+  "I agree to Fair Offer and NewPF Business Group contacting me about this property enquiry, and I have read the Privacy Policy.";
 
 const SUBURB_DATA = {
   "richmond": { house: 1420000, unit: 680000, growth: 3.2, competition: "very high", daysOnMarket: 18 },
@@ -292,9 +308,25 @@ export default function App() {
   const [form, setForm] = useState({ suburb: "", propertyType: "house", bedrooms: "3", landSize: "300to500", listingPrice: "" });
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [consultSent, setConsultSent] = useState(false);
-  const [consultName, setConsultName] = useState("");
-  const [consultPhone, setConsultPhone] = useState("");
+
+  // Lead capture
+  const [lead, setLead] = useState({ name: "", email: "", phone: "", consent: false, company: "" });
+  const [leadState, setLeadState] = useState("idle"); // idle | sending | sent
+  const [leadError, setLeadError] = useState("");
+
+  // Premium price probe
+  const [probe, setProbe] = useState("idle"); // idle | open | sent
+  const [probeEmail, setProbeEmail] = useState("");
+  const [probeError, setProbeError] = useState("");
+
+  // Exit questions
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [wouldPay, setWouldPay] = useState("");
+
+  useEffect(() => {
+    initAnalytics();
+    track(EVENTS.LANDING_VIEWED);
+  }, []);
 
   const G = "#1B6B45", AM = "#E8943A", CR = "#F7F5F1", DK = "#1A1A1A", MD = "#4A4A4A";
 
@@ -329,6 +361,15 @@ export default function App() {
     footer: { background: "#fff", borderTop: "1px solid #E8E4DF", padding: "18px 20px", textAlign: "center", fontSize: 12, color: MD, lineHeight: 1.7 },
     landBtn: { flex: 1, padding: "10px 4px", borderRadius: 8, border: "1.5px solid #D8D4CF", fontSize: 12, fontWeight: 600, cursor: "pointer", textAlign: "center", background: "#fff", color: MD, fontFamily: "inherit", transition: "all 0.15s" },
     landBtnActive: { flex: 1, padding: "10px 4px", borderRadius: 8, border: `1.5px solid ${G}`, fontSize: 12, fontWeight: 700, cursor: "pointer", textAlign: "center", background: "#E6F4ED", color: G, fontFamily: "inherit" },
+    ctaErr: { background: "rgba(255,255,255,.15)", border: "1px solid rgba(255,255,255,.35)", borderRadius: 8, padding: "10px 12px", fontSize: 13, color: "#fff", marginBottom: 10, lineHeight: 1.45 },
+    consentRow: { display: "flex", gap: 9, alignItems: "flex-start", margin: "4px 0 14px", cursor: "pointer" },
+    consentBox: { width: 18, height: 18, minWidth: 18, marginTop: 1, accentColor: AM, cursor: "pointer" },
+    consentTxt: { fontSize: 12, color: "rgba(255,255,255,.85)", lineHeight: 1.5 },
+    link: { color: G, fontWeight: 600, textDecoration: "underline", cursor: "pointer", background: "none", border: "none", padding: 0, font: "inherit" },
+    probeBtn: { background: "#fff", color: G, border: `1.5px solid ${G}`, borderRadius: 12, padding: 14, fontSize: 15, fontWeight: 700, cursor: "pointer", width: "100%", fontFamily: "inherit" },
+    pill: { padding: "9px 14px", borderRadius: 20, border: "1.5px solid #D8D4CF", background: "#fff", fontSize: 13, fontWeight: 600, color: MD, cursor: "pointer", fontFamily: "inherit" },
+    legalP: { fontSize: 13.5, color: MD, lineHeight: 1.65, marginBottom: 13 },
+    legalH: { fontSize: 15, fontWeight: 800, color: DK, margin: "22px 0 8px" },
   };
 
   const goTo = (screen) => { setStep(screen); window.scrollTo(0, 0); };
@@ -336,17 +377,32 @@ export default function App() {
   const analyse = () => {
     setError("");
     const found = findSuburb(form.suburb);
-    if (!found) { setError("Suburb not found. Try suburbs like Hawthorn, Bentleigh, Frankston, or Brighton."); return; }
+    if (!found) {
+      // Worth tracking precisely: a high rate of unknown suburbs is a direct
+      // measure of how badly the Melbourne-only dataset is limiting us, and
+      // the search terms tell us which market to add next.
+      track(EVENTS.ANALYSIS_FAILED, { reason: "suburb_not_found", query: form.suburb.trim().toLowerCase().slice(0, 60) });
+      setError("Suburb not found. Try suburbs like Hawthorn, Bentleigh, Frankston, or Brighton.");
+      return;
+    }
     const { key, data } = found;
     const base = form.propertyType === "house" ? data.house : data.unit;
-    if (!base) { setError("No data available for this property type in this suburb."); return; }
+    if (!base) {
+      track(EVENTS.ANALYSIS_FAILED, { reason: "no_data_for_type", suburb: key, propertyType: form.propertyType });
+      setError("No data available for this property type in this suburb.");
+      return;
+    }
     const bedAdj = BEDROOM_ADJUSTMENTS[parseInt(form.bedrooms)] || 0;
     const landAdj = form.propertyType === "house" ? (LAND_ADJUSTMENTS[form.landSize] || 0) : 0;
     const mid = Math.round(base * (1 + bedAdj + landAdj) / 1000) * 1000;
     const low = Math.round(mid * 0.92 / 1000) * 1000;
     const high = Math.round(mid * 1.08 / 1000) * 1000;
     const listing = parseInt(form.listingPrice.replace(/[^0-9]/g, ""));
-    if (!listing || listing < 100000) { setError("Please enter a valid listing price."); return; }
+    if (!listing || listing < 100000) {
+      track(EVENTS.ANALYSIS_FAILED, { reason: "invalid_price" });
+      setError("Please enter a valid listing price.");
+      return;
+    }
     const pos = getPricePosition(listing, low, high);
     const open = Math.round(low * 0.97 / 1000) * 1000;
     const walk = Math.round(high * 1.03 / 1000) * 1000;
@@ -354,16 +410,106 @@ export default function App() {
     const risks = getRisks(data.competition, data.daysOnMarket, listing, high);
     const needsPro = pos.label === "Overpriced" || pos.label === "Slightly High" || data.competition === "very high";
     setResult({ low, high, pos, strategies, open, walk, risks, needsPro, listing, data, suburb: key, propertyType: form.propertyType, bedrooms: form.bedrooms, landSize: form.landSize });
+
+    track(EVENTS.ANALYSIS_COMPLETED, {
+      suburb: key,
+      propertyType: form.propertyType,
+      bedrooms: parseInt(form.bedrooms),
+      landSize: form.propertyType === "house" ? form.landSize : null,
+      askingPrice: listing,
+      fairValueLow: low,
+      fairValueHigh: high,
+      verdict: pos.label,
+      competition: data.competition,
+      needsPro,
+      engineVersion: ENGINE_VERSION,
+    });
+    track(EVENTS.LEAD_FORM_VIEWED, { suburb: key, verdict: pos.label });
+
     goTo("result");
   };
 
-  const sendConsult = () => {
-    if (!consultName.trim()) return;
-    const landInfo = result.propertyType === "house" ? `\nLand Size: ${LAND_LABELS[result.landSize]}` : "";
-    const sub = encodeURIComponent(`Fair Offer App — Consultation Request from ${consultName}`);
-    const body = encodeURIComponent(`Hi Erhan,\n\nI used the Fair Offer App and would like a free consultation.\n\nSuburb: ${result.suburb}\nType: ${result.propertyType}\nBedrooms: ${result.bedrooms}${landInfo}\nListing Price: ${fmt(result.listing)}\nFair Value: ${fmt(result.low)} – ${fmt(result.high)}\nVerdict: ${result.pos.label}\n\nName: ${consultName}\nPhone: ${consultPhone || "Not provided"}\n\nPlease contact me.\n\nThank you.`);
-    window.location.href = `mailto:erhan@newpfproperty.com.au?subject=${sub}&body=${body}`;
-    setConsultSent(true);
+  // Property context attached to every submission, so a lead in the database
+  // carries the analysis the person was looking at when they asked for help.
+  const propertyContext = () => ({
+    suburb: result.suburb,
+    propertyType: result.propertyType,
+    bedrooms: result.bedrooms,
+    landSize: result.propertyType === "house" ? LAND_LABELS[result.landSize] : null,
+    askingPrice: result.listing,
+    fairValueLow: result.low,
+    fairValueHigh: result.high,
+    verdict: result.pos.label,
+    engineVersion: ENGINE_VERSION,
+  });
+
+  const sendLead = async () => {
+    setLeadError("");
+
+    if (!lead.name.trim()) { setLeadError("Please enter your name."); return; }
+    if (!lead.email.trim()) { setLeadError("Please enter your email so we can reply."); return; }
+    if (!lead.consent) { setLeadError("Please tick the consent box so we know we can contact you."); return; }
+
+    setLeadState("sending");
+
+    const res = await submitLead({
+      name: lead.name,
+      email: lead.email,
+      phone: lead.phone,
+      company: lead.company, // honeypot — always empty for a real user
+      category: "negotiation",
+      consentGiven: true,
+      consentText: CONSENT_TEXT,
+      source: "web",
+      utm: getUtm(),
+      ...propertyContext(),
+    });
+
+    if (!res.ok) {
+      // Note what we do NOT do here: claim success. The previous version showed
+      // a confirmation whether or not the lead ever arrived.
+      setLeadState("idle");
+      setLeadError(res.error);
+      track(EVENTS.LEAD_FAILED, { reason: res.error });
+      return;
+    }
+
+    setLeadState("sent");
+    track(EVENTS.LEAD_SUBMITTED, { suburb: result.suburb, verdict: result.pos.label, needsPro: result.needsPro });
+  };
+
+  const openProbe = () => {
+    setProbe("open");
+    track(EVENTS.PREMIUM_PROBE_CLICKED, {
+      priceCents: PREMIUM_PROBE_PRICE_CENTS,
+      suburb: result.suburb,
+      verdict: result.pos.label,
+    });
+  };
+
+  const sendProbe = async () => {
+    setProbeError("");
+    const res = await submitInterest({
+      email: probeEmail,
+      priceShown: PREMIUM_PROBE_PRICE_CENTS,
+      suburb: result.suburb,
+      askingPrice: result.listing,
+      verdict: result.pos.label,
+    });
+    if (!res.ok) { setProbeError(res.error); return; }
+    setProbe("sent");
+    track(EVENTS.PREMIUM_INTEREST_SUBMITTED, { priceCents: PREMIUM_PROBE_PRICE_CENTS, gaveEmail: !!probeEmail.trim() });
+  };
+
+  const sendFeedback = async (wasUseful, payAnswer) => {
+    setFeedbackSent(true); // optimistic: feedback is low-stakes and we don't want a spinner here
+    track(EVENTS.FEEDBACK_SUBMITTED, { wasUseful, wouldPay: payAnswer || null });
+    await submitFeedback({
+      wasUseful,
+      wouldPay: payAnswer,
+      suburb: result.suburb,
+      verdict: result.pos.label,
+    });
   };
 
   if (step === "home") return (
@@ -372,7 +518,7 @@ export default function App() {
         <p style={s.heroEye}>Melbourne Property Tool</p>
         <h1 style={s.heroH1}>Is the price fair?</h1>
         <p style={s.heroSub}>Get a free price check and negotiation strategy for any Melbourne property — in under 60 seconds.</p>
-        <button style={s.heroBtn} onClick={() => goTo("form")}>Check a Property →</button>
+        <button style={s.heroBtn} onClick={() => { track(EVENTS.FORM_STARTED); goTo("form"); }}>Check a Property →</button>
       </div>
       <div style={s.trust}>
         {[["Buyer", "Side Only"], ["Fixed", "Fee Only"], ["Free", "Price Check"]].map(([n, l]) => (
@@ -396,7 +542,8 @@ export default function App() {
       </div>
       <div style={s.footer}>
         <a href="mailto:erhan@newpfproperty.com.au" style={{ color: G, fontWeight: 600 }}>erhan@newpfproperty.com.au</a><br />
-        <a href="https://newpfproperty.com.au" style={{ color: G, fontWeight: 600 }}>newpfproperty.com.au</a>
+        <a href="https://newpfproperty.com.au" style={{ color: G, fontWeight: 600 }}>newpfproperty.com.au</a><br />
+        <button style={{ ...s.link, marginTop: 6 }} onClick={() => { track(EVENTS.PRIVACY_VIEWED); goTo("privacy"); }}>Privacy Policy</button>
       </div>
     </div>
   );
@@ -494,31 +641,197 @@ export default function App() {
               </div>
             ))}
           </div>
-          {!consultSent ? (
+          {leadState !== "sent" ? (
             <div style={s.ctaCard}>
               <p style={{ fontSize: 19, fontWeight: 900, color: "#fff", marginBottom: 7 }}>{result.needsPro ? "This deal needs expert eyes." : "Want a second opinion?"}</p>
               <p style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.6, marginBottom: 18 }}>{result.needsPro ? "This property has characteristics that typically need professional negotiation. Book a free NewPF consultation — no obligation." : "Book a free consultation with NewPF and we'll pressure-test this deal with you."}</p>
-              <input style={s.ctaInp} placeholder="Your name" value={consultName} onChange={e => setConsultName(e.target.value)} />
-              <input style={s.ctaInp} placeholder="Your phone (optional)" value={consultPhone} onChange={e => setConsultPhone(e.target.value)} />
-              <button style={s.ctaBtn} onClick={sendConsult}>Book Free Consultation →</button>
+
+              {leadError && <div style={s.ctaErr}>{leadError}</div>}
+
+              <input style={s.ctaInp} placeholder="Your name" value={lead.name} onChange={e => setLead({ ...lead, name: e.target.value })} autoComplete="name" />
+              <input style={s.ctaInp} placeholder="Your email" value={lead.email} onChange={e => setLead({ ...lead, email: e.target.value })} type="email" inputMode="email" autoComplete="email" />
+              <input style={s.ctaInp} placeholder="Your phone (optional)" value={lead.phone} onChange={e => setLead({ ...lead, phone: e.target.value })} type="tel" inputMode="tel" autoComplete="tel" />
+
+              {/* Honeypot: hidden from people, irresistible to bots. */}
+              <input
+                style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={lead.company}
+                onChange={e => setLead({ ...lead, company: e.target.value })}
+              />
+
+              <label style={s.consentRow}>
+                <input type="checkbox" style={s.consentBox} checked={lead.consent} onChange={e => setLead({ ...lead, consent: e.target.checked })} />
+                <span style={s.consentTxt}>
+                  I agree to Fair Offer and NewPF Business Group contacting me about this property enquiry, and I have read the{" "}
+                  <button style={{ ...s.link, color: "#fff" }} onClick={(e) => { e.preventDefault(); track(EVENTS.PRIVACY_VIEWED); goTo("privacy"); }}>Privacy Policy</button>.
+                </span>
+              </label>
+
+              <button style={{ ...s.ctaBtn, opacity: leadState === "sending" ? 0.6 : 1 }} onClick={sendLead} disabled={leadState === "sending"}>
+                {leadState === "sending" ? "Sending…" : "Book Free Consultation →"}
+              </button>
               <p style={{ fontSize: 11, color: "rgba(255,255,255,.55)", textAlign: "center", marginTop: 10 }}>Free. No obligation. Buyer side only.</p>
             </div>
           ) : (
             <div style={{ ...s.ctaCard, textAlign: "center" }}>
               <p style={{ fontSize: 36, marginBottom: 10 }}>✓</p>
-              <p style={{ fontSize: 19, fontWeight: 900, color: "#fff", marginBottom: 8 }}>Sent to Erhan</p>
-              <p style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.5 }}>Check your email app — it should open automatically. Erhan will be in touch shortly.</p>
+              <p style={{ fontSize: 19, fontWeight: 900, color: "#fff", marginBottom: 8 }}>Request received</p>
+              <p style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.5 }}>Erhan will be in touch shortly on the details you provided. Nothing else to do.</p>
             </div>
           )}
+
+          {/* Price probe. Measures willingness to pay before payments exist. */}
+          {probe !== "sent" ? (
+            <div style={s.card}>
+              <p style={s.cardTitle}>Go deeper</p>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: DK, marginBottom: 14 }}>
+                A full report with comparable sales, a suburb deep-dive, and a written negotiation script for this property.
+              </p>
+              {probe === "idle" ? (
+                <button style={s.probeBtn} onClick={openProbe}>
+                  Get the full report — ${(PREMIUM_PROBE_PRICE_CENTS / 100).toFixed(0)}
+                </button>
+              ) : (
+                <div>
+                  <div style={{ background: "#FDF3E7", border: "1px solid #F2DCC0", borderRadius: 8, padding: "11px 13px", fontSize: 13, color: "#8A5A08", lineHeight: 1.5, marginBottom: 12 }}>
+                    <strong>Not available yet — and you won't be charged.</strong> We're building this now. Leave your email and we'll let you know when it's ready.
+                  </div>
+                  {probeError && <div style={s.err}>{probeError}</div>}
+                  <input style={{ ...s.inp, marginBottom: 10 }} placeholder="Your email (optional)" value={probeEmail} onChange={e => setProbeEmail(e.target.value)} type="email" inputMode="email" />
+                  <button style={s.aBtn} onClick={sendProbe}>Notify me</button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={s.card}>
+              <p style={s.cardTitle}>Go deeper</p>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: DK }}>
+                ✓ Noted — we'll be in touch when the full report is ready. You have not been charged.
+              </p>
+            </div>
+          )}
+
+          {/* Exit questions. At Phase 0 sample sizes these matter as much as the rates. */}
+          {!feedbackSent ? (
+            <div style={s.card}>
+              <p style={s.cardTitle}>Two quick questions</p>
+              <p style={{ fontSize: 14, color: DK, marginBottom: 10 }}>Was this useful?</p>
+              <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+                <button style={s.pill} onClick={() => sendFeedback(true, wouldPay)}>Yes, useful</button>
+                <button style={s.pill} onClick={() => sendFeedback(false, wouldPay)}>Not really</button>
+              </div>
+              <p style={{ fontSize: 14, color: DK, marginBottom: 10 }}>What would you pay for a full report?</p>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {["Nothing", "$19", "$29", "$49", "$99+"].map(v => (
+                  <button
+                    key={v}
+                    style={wouldPay === v ? { ...s.pill, borderColor: G, background: "#E6F4ED", color: G } : s.pill}
+                    onClick={() => setWouldPay(v)}
+                  >{v}</button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div style={s.card}>
+              <p style={{ fontSize: 14, color: MD }}>Thanks — that genuinely helps.</p>
+            </div>
+          )}
+
           <div style={s.footer}>
             Fair Offer is built by <a href="https://newpfproperty.com.au" style={{ color: G, fontWeight: 600 }}>NewPF Business Group</a><br />
             Buyer-side · Melbourne · Fixed fee only<br />
-            Estimates based on public suburb median data. Not a formal valuation.
+            Estimates based on public suburb median data. Not a formal valuation.<br />
+            <button style={{ ...s.link, marginTop: 6 }} onClick={() => { track(EVENTS.PRIVACY_VIEWED); goTo("privacy"); }}>Privacy Policy</button>
           </div>
         </div>
       </div>
     );
   }
+
+  if (step === "privacy") return (
+    <div style={s.app}>
+      <div style={s.hdr}>
+        <button style={s.back} onClick={() => goTo(result ? "result" : "home")}>← Back</button>
+        <div style={s.hdrLogo}>Fair Offer</div>
+        <div style={s.hdrSub}>Privacy Policy</div>
+      </div>
+      <div style={s.sec}>
+        <p style={{ fontSize: 12, color: MD, marginBottom: 18 }}>Last updated 28 July 2026</p>
+
+        <p style={s.legalP}>
+          Fair Offer is operated by NewPF Business Group. This policy explains what we collect when
+          you use the Fair Offer property price check, and what we do with it. We handle personal
+          information in accordance with the Australian Privacy Principles under the Privacy Act 1988 (Cth).
+        </p>
+
+        <p style={s.legalH}>What we collect</p>
+        <p style={s.legalP}>
+          <strong>When you run a price check:</strong> the suburb, property type, bedrooms, land size
+          and asking price you enter. This is not personal information and is not linked to your identity.
+        </p>
+        <p style={s.legalP}>
+          <strong>When you request a consultation:</strong> your name, email address and (if you provide
+          it) your phone number, together with the property details of the analysis you were viewing.
+        </p>
+        <p style={s.legalP}>
+          <strong>Automatically:</strong> anonymous usage analytics — which screens you visit and which
+          buttons you use — so we can understand how the tool is used and improve it. We do not send
+          your name, email or phone number to our analytics provider.
+        </p>
+
+        <p style={s.legalH}>How we use it</p>
+        <p style={s.legalP}>
+          We use your contact details only to respond to your enquiry about buying property, and to
+          follow up about that enquiry. We use property and usage data to improve the accuracy of our
+          estimates and the design of the product.
+        </p>
+        <p style={s.legalP}>
+          <strong>We do not sell your personal information.</strong> We will not pass your details to a
+          third party without telling you first and obtaining your consent, except where we are
+          required to by law.
+        </p>
+
+        <p style={s.legalH}>Where it is stored</p>
+        <p style={s.legalP}>
+          Enquiries are stored in a hosted database and are accessible only to NewPF Business Group
+          staff. Some of our service providers store data outside Australia. We take reasonable steps
+          to protect your information from misuse, loss and unauthorised access.
+        </p>
+
+        <p style={s.legalH}>Accessing, correcting or deleting your information</p>
+        <p style={s.legalP}>
+          You can ask us for a copy of the personal information we hold about you, ask us to correct
+          it, or ask us to delete it. Email{" "}
+          <a href="mailto:erhan@newpfproperty.com.au" style={{ color: G, fontWeight: 600 }}>erhan@newpfproperty.com.au</a>{" "}
+          and we will respond within a reasonable period. You can also ask us to stop contacting you
+          at any time.
+        </p>
+
+        <p style={s.legalH}>About the estimates</p>
+        <p style={s.legalP}>
+          Fair Offer produces an automated estimate based on public suburb median data. It is
+          general information only. <strong>It is not a formal valuation</strong>, not a property
+          appraisal, and not personal financial, legal or investment advice. It does not take account
+          of your objectives or financial situation. Always obtain independent professional advice, a
+          building and pest inspection, and legal review of the vendor statement before you buy.
+        </p>
+
+        <p style={s.legalH}>Complaints</p>
+        <p style={s.legalP}>
+          If you have a privacy concern, contact us first at the address above. If you are not
+          satisfied with our response, you can contact the Office of the Australian Information
+          Commissioner at oaic.gov.au.
+        </p>
+
+        <div style={{ ...s.footer, marginTop: 10 }}>
+          NewPF Business Group · <a href="mailto:erhan@newpfproperty.com.au" style={{ color: G, fontWeight: 600 }}>erhan@newpfproperty.com.au</a>
+        </div>
+      </div>
+    </div>
+  );
 
   return null;
 }
