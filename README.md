@@ -138,6 +138,21 @@ supabase/
   schema.sql     Run once in the Supabase SQL editor
 ```
 
+### A note on `vercel.json`
+
+The SPA rewrite uses a negative lookahead:
+
+```json
+{ "source": "/((?!api/).*)", "destination": "/" }
+```
+
+The `(?!api/)` is load-bearing. The previous catch-all `/(.*)` rewrote *every*
+path to the SPA, which would have swallowed `/api/*` the moment serverless
+functions were added — every endpoint would have returned the HTML shell.
+
+`vercel.json` is validated against a strict schema that rejects unknown
+properties, so it cannot carry comments — not even a `"//"` key. Hence this note.
+
 ---
 
 ## Known limitations

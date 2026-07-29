@@ -1,9 +1,5 @@
 {
   "rewrites": [
-    {
-      "//": "Negative lookahead is load-bearing. The previous catch-all rewrote EVERY path to the SPA, which would have swallowed /api/* the moment serverless functions were added.",
-      "source": "/((?!api/).*)",
-      "destination": "/"
-    }
+    { "source": "/((?!api/).*)", "destination": "/" }
   ]
 }
