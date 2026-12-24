@@ -13,8 +13,6 @@ h2 { font-size: 22px; line-height: 1.25; margin: 32px 0 10px; }
 .lead { font-size: 19px; margin: 0 0 24px; max-width: 34em; }
 li { margin-bottom: 8px; }
 ul, ol { padding-left: 22px; }
-.ticks { list-style: "✓  "; }
-.ticks ::marker { color: var(--green); font-weight: 700; }
 .muted, .small, em { color: var(--muted); font-style: normal; }
 .small { font-size: 15px; }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding-top: 12px; padding-bottom: 12px; }
@@ -24,10 +22,6 @@ nav a { color: var(--ink); text-decoration: none; font-size: 16px; padding: 8px 
 nav a:hover { text-decoration: underline; }
 .hero { background: var(--deep); color: #fff; }
 .hero .wrap { padding-top: 40px; padding-bottom: 48px; }
-.paths { display: grid; gap: 12px; }
-.paths a { display: block; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.4); border-radius: 8px; padding: 14px 16px; }
-.paths a:hover { background: rgba(255,255,255,.1); }
-.paths strong { display: block; font-size: 19px; }
 .form { background: var(--tint); color: var(--ink); border-radius: 12px; padding: 24px; align-self: start; display: grid; gap: 14px; position: relative; }
 .hero .form { background: #fff; }
 .form h2, .form p { margin: 0; }
@@ -37,9 +31,8 @@ nav a:hover { text-decoration: underline; }
 .form .check { grid-template-columns: 22px 1fr; gap: 10px; font-weight: 400; font-size: 15px; }
 .form .check input { width: 22px; min-height: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--green); }
 .form .hp { position: absolute; opacity: 0; pointer-events: none; width: 1px; min-height: 0; height: 1px; padding: 0; border: 0; }
-.toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.toggle button { min-height: 46px; font-family: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: #fff; border: 1px solid #7d8a81; border-radius: 6px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.onDark { color: #fff; }
 .btn { min-height: 52px; border: 0; border-radius: 6px; background: var(--amber); color: #241300; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
 .btn:hover { background: #e59238; }
 .btn:disabled { opacity: .6; cursor: default; }

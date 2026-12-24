@@ -4,7 +4,7 @@ import { BEDROOM_ADJUSTMENTS, LAND_ADJUSTMENTS, LAND_LABELS, findSuburb, fmt, ca
 
 const round = (n) => Math.round(n / 1000) * 1000;
 
-export default function PriceCheck() {
+export default function Home() {
   const [form, setForm] = useState({ suburb: "", propertyType: "house", bedrooms: "3", landSize: "300to500", listingPrice: "" });
   const [r, setR] = useState(null);
   const [error, setError] = useState("");
@@ -46,23 +46,40 @@ export default function PriceCheck() {
         <h2>Watch for</h2>
         <ul>{r.risks.map((x) => <li key={x.text}>{x.text}</li>)}</ul>
       </div>
-      <LeadForm type="buying" suburb={r.suburb} notes={`Price check: ${r.what}, asking ${fmt(r.listing)}`} heading="Get the contract checked before you offer" />
+      <LeadForm suburb={r.suburb} notes={`Price check: ${r.what}, asking ${fmt(r.listing)}`} heading="Get the contract checked before you offer" />
     </main>
   );
 
   return (
-    <main className="wrap narrow">
-      <h1>Is the asking price fair?</h1>
-      <p className="lead">Compare it with a rough guide for the suburb. You'll see the result straight away.</p>
-      <form className="form" onSubmit={analyse}>
-        <label>Melbourne suburb<input required value={form.suburb} onChange={set("suburb")} /></label>
-        <label>Property type<select value={form.propertyType} onChange={set("propertyType")}><option value="house">House</option><option value="unit">Unit or apartment</option></select></label>
-        <label>Bedrooms<select value={form.bedrooms} onChange={set("bedrooms")}>{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></label>
-        {form.propertyType === "house" && <label>Land size<select value={form.landSize} onChange={set("landSize")}>{Object.entries(LAND_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
-        <label>Asking price<input required inputMode="numeric" value={form.listingPrice} onChange={set("listingPrice")} /></label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn">Check the price</button>
-      </form>
+    <main>
+      <section className="hero"><div className="wrap split">
+        <div>
+          <h1>Found a place in Melbourne? Check it before you sign.</h1>
+          <p className="lead">See whether the asking price looks fair, then have a conveyancer check the contract before you make an offer or bid.</p>
+          <p><a className="onDark" href="/contract-check">Skip to the contract check</a></p>
+        </div>
+        <form className="form" onSubmit={analyse}>
+          <h2>Is the asking price fair?</h2>
+          <label>Melbourne suburb<input required value={form.suburb} onChange={set("suburb")} /></label>
+          <div className="pair">
+            <label>Property type<select value={form.propertyType} onChange={set("propertyType")}><option value="house">House</option><option value="unit">Unit</option></select></label>
+            <label>Bedrooms<select value={form.bedrooms} onChange={set("bedrooms")}>{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></label>
+          </div>
+          {form.propertyType === "house" && <label>Land size<select value={form.landSize} onChange={set("landSize")}>{Object.entries(LAND_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
+          <label>Asking price<input required inputMode="numeric" value={form.listingPrice} onChange={set("listingPrice")} /></label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn">Check the price</button>
+        </form>
+      </div></section>
+      <section className="wrap narrow">
+        <h2>How it works</h2>
+        <ol>
+          <li>Enter the property and see a rough price guide straight away.</li>
+          <li>If you want to go ahead, send us your details for a contract check.</li>
+          <li>We pass them to a conveyancer we work with, who calls you and explains what's needed. You decide what happens next.</li>
+        </ol>
+        <p>At a Victorian auction there's no cooling-off period, so have the contract checked before you bid.</p>
+      </section>
     </main>
   );
 }

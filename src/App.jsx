@@ -1,37 +1,10 @@
 import "./styles.css";
 import LeadForm from "./LeadForm";
-import PriceCheck from "./PriceCheck";
+import Home from "./Home";
 
 const CONTACT = process.env.REACT_APP_CONTACT_EMAIL;
 
-const Home = () => (
-  <main>
-    <section className="hero">
-      <div className="wrap split">
-        <div>
-          <h1>Buying or selling in Victoria? Get the legal side sorted first.</h1>
-          <p className="lead">Tell us where you're up to, and a conveyancer will call you about your contract or Section 32.</p>
-          <div className="paths">
-            <a href="/buying"><strong>I'm buying</strong><span>Have the contract checked before you sign or bid</span></a>
-            <a href="/selling"><strong>I'm selling</strong><span>Get your Section 32 started before you list</span></a>
-          </div>
-        </div>
-        <LeadForm />
-      </div>
-    </section>
-    <section className="wrap narrow">
-      <h2>What happens next</h2>
-      <ol>
-        <li>You send your details and where you're up to.</li>
-        <li>We pass them to a conveyancer we work with.</li>
-        <li>They call you, explain what's needed and answer your questions. You decide whether to go ahead.</li>
-      </ol>
-      <p>Still weighing up a price? <a href="/price-check">Check an asking price</a>.</p>
-    </section>
-  </main>
-);
-
-const Buying = () => (
+const ContractCheck = () => (
   <main className="wrap split">
     <article>
       <h1>Get the contract checked before you sign</h1>
@@ -52,38 +25,9 @@ const Buying = () => (
       </ul>
       <h2>Already signed?</h2>
       <p>Ask for a call today. Some private sales have a short cooling-off period, and a conveyancer can tell you whether yours does.</p>
-      <p><a href="/price-check">Check whether the asking price looks fair</a></p>
+      <p><a href="/">Check whether the asking price looks fair</a></p>
     </article>
-    <LeadForm type="buying" heading="Get my contract checked" />
-  </main>
-);
-
-const Selling = () => (
-  <main className="wrap split">
-    <article>
-      <h1>Get your Section 32 started before you list</h1>
-      <p className="lead">In Victoria, a buyer must be given a Section 32 vendor statement before they sign. Having it ready early means it won't hold up a buyer who wants to go ahead.</p>
-      <h2>What usually goes into it</h2>
-      <ul>
-        <li>Title details, including any mortgage, easement or covenant</li>
-        <li>Council rates, water rates and other charges</li>
-        <li>Planning and zoning information</li>
-        <li>Building permits from the past seven years</li>
-        <li>Owners corporation certificate, if there is one</li>
-        <li>Which services are connected</li>
-      </ul>
-      <h2>Ready-to-sell checklist</h2>
-      <ul className="ticks">
-        <li>Find your latest council and water rates notices</li>
-        <li>Find permits and certificates for any building work</li>
-        <li>Write down your owners corporation manager's details</li>
-        <li>List what stays and what goes, such as blinds and appliances</li>
-        <li>Think about the settlement date that suits you</li>
-        <li>Tell the conveyancer about any tenant or lease</li>
-      </ul>
-      <p>Mistakes or gaps in a Section 32 can give a buyer grounds to end the contract, so have it prepared properly.</p>
-    </article>
-    <LeadForm type="selling" heading="Get my Section 32 started" />
+    <LeadForm />
   </main>
 );
 
@@ -100,7 +44,7 @@ const Privacy = () => (
   </main>
 );
 
-const ROUTES = { "/": Home, "/buying": Buying, "/selling": Selling, "/price-check": PriceCheck, "/privacy": Privacy };
+const ROUTES = { "/": Home, "/contract-check": ContractCheck, "/privacy": Privacy };
 
 export default function App({ path }) {
   const Page = ROUTES[path] || Home;
@@ -108,7 +52,7 @@ export default function App({ path }) {
     <>
       <header className="top"><div className="wrap">
         <a className="logo" href="/">Fair Offer</a>
-        <nav aria-label="Main"><a href="/buying">Buying</a><a href="/selling">Selling</a><a href="/price-check">Price check</a></nav>
+        <nav aria-label="Main"><a href="/">Price check</a><a href="/contract-check">Contract check</a></nav>
       </div></header>
       <Page />
       <footer><div className="wrap">
