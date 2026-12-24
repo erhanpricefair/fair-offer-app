@@ -1,0 +1,58 @@
+:root { --green: #1b6b45; --deep: #124a30; --amber: #f0a24e; --ink: #1c221e; --muted: #58615b; --line: #cfd6d0; --tint: #eaf3ed; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.55 Inter, system-ui, sans-serif; color: var(--ink); background: #fff; }
+a { color: var(--green); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.narrow { max-width: 680px; }
+main.wrap, section.wrap { padding-top: 40px; padding-bottom: 56px; }
+.split { display: grid; gap: 36px; }
+.split > * { min-width: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -.02em; font-weight: 900; margin: 0 0 16px; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.25; margin: 32px 0 10px; }
+.lead { font-size: 19px; margin: 0 0 24px; max-width: 34em; }
+li { margin-bottom: 8px; }
+ul, ol { padding-left: 22px; }
+.ticks { list-style: "✓  "; }
+.ticks ::marker { color: var(--green); font-weight: 700; }
+.muted, .small, em { color: var(--muted); font-style: normal; }
+.small { font-size: 15px; }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding-top: 12px; padding-bottom: 12px; }
+.logo { font-weight: 900; font-size: 21px; text-decoration: none; }
+nav { display: flex; gap: 18px; }
+nav a { color: var(--ink); text-decoration: none; font-size: 16px; padding: 8px 0; }
+nav a:hover { text-decoration: underline; }
+.hero { background: var(--deep); color: #fff; }
+.hero .wrap { padding-top: 40px; padding-bottom: 48px; }
+.paths { display: grid; gap: 12px; }
+.paths a { display: block; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.4); border-radius: 8px; padding: 14px 16px; }
+.paths a:hover { background: rgba(255,255,255,.1); }
+.paths strong { display: block; font-size: 19px; }
+.form { background: var(--tint); color: var(--ink); border-radius: 12px; padding: 24px; align-self: start; display: grid; gap: 14px; position: relative; }
+.hero .form { background: #fff; }
+.form h2, .form p { margin: 0; }
+.form label { display: grid; gap: 5px; font-weight: 700; font-size: 15px; }
+.form em { font-weight: 400; }
+.form input, .form select { width: 100%; min-height: 48px; font-family: inherit; font-size: 17px; color: var(--ink); background: #fff; border: 1px solid #7d8a81; border-radius: 6px; padding: 10px 12px; }
+.form .check { grid-template-columns: 22px 1fr; gap: 10px; font-weight: 400; font-size: 15px; }
+.form .check input { width: 22px; min-height: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--green); }
+.form .hp { position: absolute; opacity: 0; pointer-events: none; width: 1px; min-height: 0; height: 1px; padding: 0; border: 0; }
+.toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.toggle button { min-height: 46px; font-family: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: #fff; border: 1px solid #7d8a81; border-radius: 6px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.btn { min-height: 52px; border: 0; border-radius: 6px; background: var(--amber); color: #241300; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+.btn:hover { background: #e59238; }
+.btn:disabled { opacity: .6; cursor: default; }
+.link { background: none; border: 0; padding: 8px 0; color: var(--green); font: inherit; text-decoration: underline; cursor: pointer; }
+.form .error { color: #a32318; font-weight: 700; font-size: 15px; }
+.error a { color: inherit; }
+.note { background: #fff4e3; border-radius: 8px; padding: 12px 14px; font-size: 15px; }
+.figures { margin: 0 0 20px; }
+.figures div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 10px 0; }
+.figures dd { margin: 0; font-weight: 700; text-align: right; }
+footer { border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); padding: 20px 0 32px; }
+footer a { margin-left: 10px; }
+@media (min-width: 860px) {
+  .split { grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; }
+  .hero .wrap { padding-top: 64px; padding-bottom: 72px; }
+}
