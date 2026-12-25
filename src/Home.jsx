@@ -1,6 +1,7 @@
 import { useState } from "react";
 import LeadForm from "./LeadForm";
 import { BEDROOM_ADJUSTMENTS, LAND_ADJUSTMENTS, LAND_LABELS, findSuburb, fmt, cap, getPricePosition, getStrategies, getRisks } from "./priceData";
+import { property, load, save } from "./savedHomes";
 
 const round = (n) => Math.round(n / 1000) * 1000;
 
@@ -29,6 +30,11 @@ export default function Home() {
     window.scrollTo(0, 0);
   };
 
+  const track = () => {
+    if (save([property({ suburb: r.suburb, price: r.listing, notes: `${r.what}. Rough value range ${fmt(r.low)} to ${fmt(r.high)}.` }), ...load()])) window.location.href = "/tracker";
+    else setError("Your browser is blocking storage, so we can't save this property.");
+  };
+
   if (r) return (
     <main className="wrap split">
       <div>
@@ -41,6 +47,8 @@ export default function Home() {
           <div><dt>Possible upper limit</dt><dd>{fmt(r.walk)}</dd></div>
         </dl>
         <p className="note">This is a rough guide built from fixed suburb figures that may be out of date. It isn't a valuation. Check recent sales before you decide on a price.</p>
+        <p><button className="link" onClick={track}>Save to my property tracker</button></p>
+        {error && <p role="alert">{error}</p>}
         <h2>Points to think about</h2>
         <ol>{r.strategies.map((x) => <li key={x}>{x}</li>)}</ol>
         <h2>Watch for</h2>

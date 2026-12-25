@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { takeHandOff } from "./savedHomes";
 
 const CONTACT = process.env.REACT_APP_CONTACT_EMAIL;
 const STAGES = ["Still looking", "Found a property, not signed yet", "Going to auction", "Already signed a contract"];
@@ -14,6 +15,11 @@ export default function LeadForm({ suburb = "", notes = "", heading, button = "R
   const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
+  const [about, setAbout] = useState("");
+  useEffect(() => { // opened from a property in the tracker
+    const h = takeHandOff();
+    if (h) { setF((x) => ({ ...x, ...h })); setAbout(h.notes); }
+  }, []);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 
   const submit = async (e) => {
@@ -41,6 +47,7 @@ export default function LeadForm({ suburb = "", notes = "", heading, button = "R
   return (
     <form className="form" onSubmit={submit}>
       <h2>{heading || "Get my contract checked"}</h2>
+      {about && <p className="small">About: {about}</p>}
       <label>Your name<input required maxLength={80} autoComplete="name" value={f.name} onChange={set("name")} /></label>
       <label>Phone<input required type="tel" maxLength={30} autoComplete="tel" value={f.phone} onChange={set("phone")} /></label>
       <label><span>Email <em>(optional)</em></span><input type="email" maxLength={120} autoComplete="email" value={f.email} onChange={set("email")} /></label>

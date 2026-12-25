@@ -2,6 +2,7 @@ import "./styles.css";
 import LeadForm from "./LeadForm";
 import Home from "./Home";
 import BuyerPack from "./BuyerPack";
+import Tracker from "./Tracker";
 
 const CONTACT = process.env.REACT_APP_CONTACT_EMAIL;
 
@@ -38,6 +39,7 @@ const Privacy = () => (
     <p>Fair Offer is run by NewPF Business Group in Melbourne.</p>
     <h2>What we collect</h2>
     <p>The details you enter in the call request or buyer pack form: your name, phone, email, property suburb, stage, key date and any price check you ran before sending it.</p>
+    <p>Properties, dates and notes you save in the tracker stay on your device. We only get a property's details if you choose to send them with the form.</p>
     <h2>Who we pass it to</h2>
     <p>A conveyancer we work with, so they can contact you about your property. We also use hosting and email providers to run the site and deliver your request, and they may store data outside Australia.</p>
     <h2>See, correct or remove your details</h2>
@@ -45,7 +47,7 @@ const Privacy = () => (
   </main>
 );
 
-const ROUTES = { "/": Home, "/contract-check": ContractCheck, "/buyer-pack": BuyerPack, "/privacy": Privacy };
+const ROUTES = { "/": Home, "/contract-check": ContractCheck, "/buyer-pack": BuyerPack, "/tracker": Tracker, "/privacy": Privacy };
 
 export default function App({ path }) {
   const Page = ROUTES[path] || Home;
@@ -53,7 +55,7 @@ export default function App({ path }) {
     <>
       <header className="top"><div className="wrap">
         <a className="logo" href="/">Fair Offer</a>
-        <nav aria-label="Main"><a href="/">Price check</a><a href="/contract-check">Contract check</a><a href="/buyer-pack">Buyer pack</a></nav>
+        <nav aria-label="Main"><a className="wide" href="/">Price check</a><a href="/contract-check">Contract check</a><a href="/buyer-pack">Buyer pack</a><a href="/tracker">Tracker</a></nav>
       </div></header>
       <Page />
       <footer><div className="wrap">
