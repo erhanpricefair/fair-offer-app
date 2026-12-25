@@ -57,8 +57,26 @@ h3 { font-size: 18px; margin: 12px 0 0; }
 .homeTop .right { text-align: right; flex: none; max-width: 46%; align-content: start; }
 .homeTop b { color: var(--ink); }
 .closed .homeTop strong { font-weight: 400; color: var(--muted); }
+.pair { align-items: end; }
+.sides { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.sides legend { font-weight: 700; font-size: 15px; padding: 0; margin-bottom: 6px; }
+.form .check input[type="radio"] { border-radius: 50%; }
+.links { list-style: none; padding: 0; margin: 0; }
+.links li { border-top: 1px solid var(--line); padding: 12px 0; margin: 0; }
+.links a { font-weight: 700; }
+.links span { display: block; color: var(--muted); font-size: 15px; }
+.ticks { list-style: none; padding: 0; }
+.ticks li { position: relative; padding-left: 28px; }
+.ticks li::before { content: ""; position: absolute; left: 3px; top: 5px; width: 7px; height: 12px; border: solid var(--green); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); }
+tbody th { width: 20%; }
+footer nav { flex-wrap: wrap; gap: 0 18px; }
+footer nav a { margin: 0; font-size: 15px; }
 @media (max-width: 480px) { nav .wide { display: none; } .dates { grid-template-columns: 1fr; } }
 @media (min-width: 860px) {
   .split { grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; }
+  .split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .hero .wrap { padding-top: 64px; padding-bottom: 72px; }
 }

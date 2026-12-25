@@ -68,11 +68,11 @@ export const calendar = (p) => {
 
 // Carries a property to the contract check form on this device. The buyer still has to send it.
 export const handOff = (p) => {
+  const { auction } = p.dates, soon = auction && daysUntil(auction) >= 0 && daysUntil(auction) <= 14;
   const lead = {
     suburb: p.suburb,
-    date: p.dates.auction || "",
-    stage: p.stage === "Signed" ? "Already signed a contract" : p.dates.auction ? "Going to auction" : "Found a property, not signed yet",
-    notes: [p.address, p.price && `asking $${p.price.toLocaleString("en-AU")}`].filter(Boolean).join(", "),
+    stage: p.stage === "Signed" ? "Already signed a contract" : soon ? "Signing or bidding within 2 weeks" : "Within 3 months",
+    notes: [p.address, p.price && `asking $${p.price.toLocaleString("en-AU")}`, auction && `auction or offer ${showDate(auction)}`].filter(Boolean).join(", "),
   };
   try { sessionStorage.setItem(HANDOFF, JSON.stringify(lead)); } catch { /* the form just opens empty */ }
 };

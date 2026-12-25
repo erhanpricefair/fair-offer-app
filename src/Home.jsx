@@ -1,6 +1,6 @@
 import { useState } from "react";
 import LeadForm from "./LeadForm";
-import { BEDROOM_ADJUSTMENTS, LAND_ADJUSTMENTS, LAND_LABELS, findSuburb, fmt, cap, getPricePosition, getStrategies, getRisks } from "./priceData";
+import { BEDROOM_ADJUSTMENTS, LAND_ADJUSTMENTS, LAND_LABELS, findSuburb, fmt, cap, getPricePosition, getPoints, getRisks } from "./priceData";
 import { property, load, save } from "./savedHomes";
 
 const round = (n) => Math.round(n / 1000) * 1000;
@@ -24,8 +24,8 @@ export default function Home() {
     const low = round(mid * 0.92), high = round(mid * 1.08), open = round(low * 0.97), walk = round(high * 1.03);
     const pos = getPricePosition(listing, low, high);
     setR({ suburb: cap(key).replace(/ (\w)/g, (m) => m.toUpperCase()), low, high, open, walk, pos, listing,
-      strategies: getStrategies(pos.label, data.competition, data.daysOnMarket, listing, low, high, open, walk),
-      risks: getRisks(data.competition, data.daysOnMarket, listing, high),
+      points: getPoints(listing, low, high),
+      risks: getRisks(listing, high),
       what: `${form.bedrooms} bed ${form.propertyType}${house ? `, ${LAND_LABELS[form.landSize]}` : ""}` });
     window.scrollTo(0, 0);
   };
@@ -50,11 +50,11 @@ export default function Home() {
         <p><button className="link" onClick={track}>Save to my property tracker</button></p>
         {error && <p role="alert">{error}</p>}
         <h2>Points to think about</h2>
-        <ol>{r.strategies.map((x) => <li key={x}>{x}</li>)}</ol>
+        <ul>{r.points.map((x) => <li key={x}>{x}</li>)}</ul>
         <h2>Watch for</h2>
-        <ul>{r.risks.map((x) => <li key={x.text}>{x.text}</li>)}</ul>
+        <ul>{r.risks.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
-      <LeadForm suburb={r.suburb} notes={`Price check: ${r.what}, asking ${fmt(r.listing)}`} heading="Get the contract checked before you offer" />
+      <LeadForm suburb={r.suburb} tool="Price check" notes={`Price check: ${r.what}, asking ${fmt(r.listing)}`} heading="Get the contract checked before you offer" />
     </main>
   );
 
@@ -79,15 +79,32 @@ export default function Home() {
           <button className="btn">Check the price</button>
         </form>
       </div></section>
+      <section className="wrap split even">
+        <div>
+          <h2>Buying</h2>
+          <ul className="links">
+            <li><a href="/stamp-duty">Stamp duty calculator</a><span>See what you'll pay, including first home savings</span></li>
+            <li><a href="/offer-guide">Auction and private sale guide</a><span>How to make your offer, and when to inspect</span></li>
+            <li><a href="/tracker">Property tracker</a><span>Keep every place, date and note together</span></li>
+            <li><a href="/buyer-pack">Free buyer pack</a><span>Conveyancing checklist and settlement guide</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Selling</h2>
+          <ul className="links">
+            <li><a href="/selling">Selling cost calculator</a><span>See your costs, compare ways to sell and plan the sale</span></li>
+            <li><a href="/section-32">Section 32 checklist</a><span>What you need before a buyer can sign</span></li>
+            <li><a href="/conveyancing-cost">Conveyancing costs</a><span>What to expect, and what to ask</span></li>
+          </ul>
+        </div>
+      </section>
       <section className="wrap narrow">
         <h2>How it works</h2>
         <ol>
-          <li>Enter the property and see a rough price guide straight away.</li>
-          <li>If you want to go ahead, send us your details for a contract check.</li>
+          <li>Use any tool for free. You see the result straight away.</li>
+          <li>If you want help, send us your details for a free conveyancing quote.</li>
           <li>We pass them to a conveyancer we work with, who calls you and explains what's needed. You decide what happens next.</li>
         </ol>
-        <p>At a Victorian auction there's no cooling-off period, so have the contract checked before you bid.</p>
-        <p><a href="/buyer-pack">Get the free buyer pack</a>, with a stamp duty calculator, conveyancing checklist and settlement guide.</p>
       </section>
     </main>
   );

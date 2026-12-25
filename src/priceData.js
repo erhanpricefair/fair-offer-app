@@ -237,47 +237,33 @@ function fmt(n) {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 function getPricePosition(listing, low, high) {
-  if (listing < low * 0.95) return { label: "Underpriced", color: "#1B6B45", bg: "#E6F4ED", icon: "↓" };
-  if (listing <= high * 1.02) return { label: "Fairly Priced", color: "#1B6B45", bg: "#E6F4ED", icon: "✓" };
-  if (listing <= high * 1.10) return { label: "Slightly High", color: "#C47A0A", bg: "#FDF3E7", icon: "⚠" };
-  return { label: "Overpriced", color: "#C0392B", bg: "#FDECEA", icon: "✕" };
+  if (listing < low * 0.95) return { label: "Below our rough range", color: "#1B6B45" };
+  if (listing <= high * 1.02) return { label: "Within our rough range", color: "#1B6B45" };
+  if (listing <= high * 1.10) return { label: "A little above our rough range", color: "#8A5200" };
+  return { label: "Well above our rough range", color: "#A32318" };
 }
 
-function getStrategies(pos, comp, dom, listing, low, high, open, walk) {
-  if (pos === "Overpriced") {
-    const gap = ((listing - high) / listing * 100).toFixed(1);
-    return [
-      `The listing is ${gap}% above fair market value. Open with a written offer at ${fmt(open)} with a 24–48 hour expiry. This anchors the negotiation on your terms.`,
-      `Request the vendor's comparable sales evidence. If they cannot justify the price with real sold data, you have leverage to hold firm.`,
-      `Your walk-away number is ${fmt(walk)}. Do not exceed this. If the vendor won't move, the market will eventually prove them wrong.`
-    ];
-  }
-  if (pos === "Slightly High") return [
-    `The property is priced slightly above fair value. Open at ${fmt(open)} and signal you're a serious buyer — finance pre-approved, flexible on settlement.`,
-    `Use days on market as leverage. At ${dom} average days in this suburb, a longer-listed property means the vendor is feeling pressure.`,
-    `Your walk-away number is ${fmt(walk)}. Above this you're paying a premium the market doesn't support.`
-  ];
-  if (pos === "Fairly Priced") return [
-    `The property is fairly priced. In a ${comp} competition market, move quickly. Open at ${fmt(open)} with strong terms — short settlement, pre-approved finance.`,
-    `Don't low-ball. You risk losing the property for a small saving. Focus on terms: settlement date, inclusions, and conditions.`,
-    `Your walk-away is ${fmt(walk)}. Above this you're paying above market with no data to support it.`
-  ];
+function getPoints(listing, low, high) {
+  const first = listing < low * 0.95
+    ? "A low asking price can be a drawcard for an auction, or a sign of a problem. Ask the agent why, and get a building and pest inspection."
+    : listing <= high * 1.02
+      ? "The price looks in line with our guide, so your terms may matter most. Ask which settlement date suits the seller."
+      : "Ask the agent which recent sales support the price. If they're not similar homes nearby, you have a reason to offer less.";
   return [
-    `This property appears underpriced. Move fast — competition will be strong. Open at or near asking price and focus on terms over price.`,
-    `Book a building and pest inspection immediately. Underpriced properties sometimes carry issues that explain the price.`,
-    `Your walk-away is ${fmt(walk)}. Even if bidding goes above asking, you have room before hitting the fair value ceiling.`
+    first,
+    "Private sale: offer in writing, and make it depend on finance or an inspection if you need to.",
+    "Auction: there's no cooling-off period, so have your finance, inspection and contract check done before you bid.",
   ];
 }
 
-function getRisks(comp, dom, listing, high) {
+function getRisks(listing, high) {
   const risks = [];
-  if (comp === "very high") risks.push({ level: "high", text: "Very high competition suburb — expect multiple offers or strong auction competition." });
-  if (listing > high * 1.08) risks.push({ level: "high", text: `Bank valuation risk: lenders may value this property lower than your offer. A gap of ${fmt(listing - high)} could affect your lending approval.` });
-  if (dom < 20 && comp === "very high") risks.push({ level: "medium", text: "Properties in this suburb sell fast. Delays in decision-making typically cost buyers the deal." });
-  risks.push({ level: "medium", text: "Always obtain a building and pest inspection before going unconditional, regardless of price." });
-  risks.push({ level: "low", text: "Review the section 32 vendor statement for encumbrances, easements, or zoning overlays." });
+  if (listing > high * 1.08) risks.push("Your lender may value the property below the price. If so, you could need a bigger deposit.");
+  risks.push("Get a building and pest inspection before you're locked in, whatever the price.");
+  risks.push("Have the Section 32 checked for easements, planning overlays and building work without permits.");
   return risks;
 }
+
 const LAND_LABELS = {
   "under300": "Under 300sqm",
   "300to500": "300–500sqm",
@@ -285,4 +271,4 @@ const LAND_LABELS = {
   "700plus": "700sqm+"
 };
 
-export { BEDROOM_ADJUSTMENTS, LAND_ADJUSTMENTS, LAND_LABELS, findSuburb, fmt, cap, getPricePosition, getStrategies, getRisks };
+export { BEDROOM_ADJUSTMENTS, LAND_ADJUSTMENTS, LAND_LABELS, findSuburb, fmt, cap, getPricePosition, getPoints, getRisks };
