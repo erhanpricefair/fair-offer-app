@@ -21,5 +21,5 @@ for (const [path, p] of Object.entries(PAGES)) {
   writeFileSync(`build${path === "/" ? "" : path}/index.html`, html);
 }
 writeFileSync("build/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(PAGES).map((p) => `<url><loc>${SITE}${p}</loc></url>`).join("")}</urlset>`);
-writeFileSync("build/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync("build/robots.txt", `User-agent: *\nAllow: /\nDisallow: /pack/\nSitemap: ${SITE}/sitemap.xml\n`);
 rmSync(tmp);

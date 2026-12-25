@@ -79,6 +79,7 @@ export default function Home() {
           <li>We pass them to a conveyancer we work with, who calls you and explains what's needed. You decide what happens next.</li>
         </ol>
         <p>At a Victorian auction there's no cooling-off period, so have the contract checked before you bid.</p>
+        <p><a href="/buyer-pack">Get the free buyer pack</a>, with a stamp duty calculator, conveyancing checklist and settlement guide.</p>
       </section>
     </main>
   );

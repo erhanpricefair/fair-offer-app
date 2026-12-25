@@ -17,7 +17,7 @@ ul, ol { padding-left: 22px; }
 .small { font-size: 15px; }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding-top: 12px; padding-bottom: 12px; }
 .logo { font-weight: 900; font-size: 21px; text-decoration: none; }
-nav { display: flex; gap: 18px; }
+nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
 nav a { color: var(--ink); text-decoration: none; font-size: 16px; padding: 8px 0; }
 nav a:hover { text-decoration: underline; }
 .hero { background: var(--deep); color: #fff; }
