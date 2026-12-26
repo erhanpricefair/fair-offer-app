@@ -30,6 +30,19 @@ module.exports = async (req, res) => {
     if (!r.ok) { console.error("Lead email failed", r.status); return res.status(502).json({ error: "Not sent" }); }
   } catch { console.error("Lead email failed: network"); return res.status(502).json({ error: "Not sent" }); }
 
+  // Confirmation to the visitor about their own request. No marketing, and none of their typed text, so it can't be used to send spam.
+  if (d.email) try {
+    const ready = d.side === "Selling"
+      ? ["Your latest council and water rates notices", "Permits and certificates for any building work", "Your owners corporation manager's details, if you have one", "Any lease, if there's a tenant"]
+      : ["The contract of sale and Section 32, from the selling agent", "Your auction date, or when you want to make an offer", "Where your loan approval is up to"];
+    const c = await fetch("https://api.resend.com/emails", {
+      method: "POST", signal: AbortSignal.timeout(4000),
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: LEAD_FROM, to: [d.email], subject: "We've got your Fair Offer request", text: ["Thanks for your request. A conveyancer we work with will contact you about your property.", "", "It helps to have these ready:", ...ready.map((x) => `- ${x}`), "", d.side === "Selling" ? "A buyer must be given your Section 32 before they sign." : "If you haven't signed yet, wait until the contract has been checked.", "", `Your reference is ${reference}.`, "", "Fair Offer", "https://fairofferapp.com.au", "", "You're getting this because this address was entered in our form. If that wasn't you, you can ignore this email."].join("\n") }),
+    });
+    if (!c.ok) console.error("Confirmation email failed", c.status);
+  } catch { console.error("Confirmation email failed: network"); }
+
   // The lead has already been emailed, so a problem here is logged but never shown to the visitor.
   if (LEAD_WEBHOOK_URL) try {
     const { stage, notes, ...rest } = d;

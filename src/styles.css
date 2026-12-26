@@ -58,6 +58,9 @@ h3 { font-size: 18px; margin: 12px 0 0; }
 .homeTop b { color: var(--ink); }
 .closed .homeTop strong { font-weight: 400; color: var(--muted); }
 .pair { align-items: end; }
+#quote { scroll-margin-top: 12px; }
+.jump { margin: 0 0 24px; }
+.done:focus { outline: 0; }
 .sides { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .sides legend { font-weight: 700; font-size: 15px; padding: 0; margin-bottom: 6px; }
 .form .check input[type="radio"] { border-radius: 50%; }
@@ -77,6 +80,7 @@ footer nav a { margin: 0; font-size: 15px; }
 @media (max-width: 480px) { nav .wide { display: none; } .dates { grid-template-columns: 1fr; } }
 @media (min-width: 860px) {
   .split { grid-template-columns: minmax(0, 1fr) 400px; gap: 64px; }
+  .jump { display: none; }
   .split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .hero .wrap { padding-top: 64px; padding-bottom: 72px; }
 }

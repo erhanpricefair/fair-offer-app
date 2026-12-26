@@ -1,5 +1,5 @@
 import { useState } from "react";
-import LeadForm from "./LeadForm";
+import LeadForm, { Jump } from "./LeadForm";
 import { SellingCosts, money } from "./tools";
 
 const WAYS = [
@@ -66,6 +66,7 @@ export const Section32 = () => (
     <article>
       <h1>Section 32 checklist for Victorian sellers</h1>
       <p className="lead">A Section 32, or vendor statement, tells buyers what they need to know about your property's title and charges. They must get it before they sign.</p>
+      <Jump>Get your Section 32 started</Jump>
       <h2>What usually goes into it</h2>
       <ul className="ticks">
         <li>Title details, including any mortgage, easement or covenant</li>
@@ -106,6 +107,7 @@ export const OfferGuide = () => (
     <article>
       <h1>Auction or private sale: how to make your offer</h1>
       <p className="lead">The rules are different in Victoria, and so is the best approach. Either way, have the contract checked first.</p>
+      <Jump>Get the contract checked</Jump>
       <h2>Buying at auction</h2>
       <ul>
         <li><strong>There's no cooling-off period,</strong> and your bid can't depend on finance or an inspection. Sort those out before the day.</li>

@@ -1,5 +1,5 @@
 import "./styles.css";
-import LeadForm from "./LeadForm";
+import LeadForm, { Jump } from "./LeadForm";
 import Home from "./Home";
 import BuyerPack from "./BuyerPack";
 import Tracker from "./Tracker";
@@ -13,6 +13,7 @@ const ContractCheck = () => (
     <article>
       <h1>Get the contract checked before you sign</h1>
       <p className="lead">Once you've signed, changing the terms usually needs the seller's agreement. At a Victorian auction there's no cooling-off period, so the check has to come first.</p>
+      <Jump>Get my contract checked</Jump>
       <h2>What a conveyancer looks for</h2>
       <ul>
         <li>Special conditions that add cost or risk for you</li>
@@ -40,7 +41,7 @@ const Privacy = () => (
     <h1>Privacy</h1>
     <p>Fair Offer is run by NewPF Business Group in Melbourne.</p>
     <h2>What we collect</h2>
-    <p>The details you enter in the call request or buyer pack form: whether you're buying or selling, your name, phone, email, property suburb, timing and the result of any tool you used first. We also note which page or ad you came from.</p>
+    <p>The details you enter in the call request or buyer pack form: whether you're buying or selling, your name, phone, email, property suburb, timing and the result of any tool you used first. We also note which page or ad you came from. We count visits without using cookies.</p>
     <p>Properties, dates and notes you save in the tracker stay on your device. We only get a property's details if you choose to send them with the form.</p>
     <h2>Who we pass it to</h2>
     <p>A conveyancer we work with, so they can contact you about your property. We also use hosting, email and customer record services to run the site, deliver your request and follow it up, and they may store data outside Australia.</p>

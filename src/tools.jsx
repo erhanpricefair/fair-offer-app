@@ -1,12 +1,13 @@
 import { useState } from "react";
-import LeadForm from "./LeadForm";
+import LeadForm, { Jump } from "./LeadForm";
 import { stampDuty, RATES_CHECKED } from "./duty";
 
 export const money = (n) => `$${Math.round(n).toLocaleString("en-AU")}`;
 export const toNumber = (s) => parseInt(String(s).replace(/\.\d*$/, "").replace(/\D/g, ""), 10) || 0;
 
-// About what the conveyancer we refer people to charges for a standard purchase or sale.
+// About what the conveyancer we refer people to charges for a standard purchase or sale, and what to budget with extras.
 export const CONVEYANCING_FEE = 1400;
+export const CONVEYANCING_BUDGET = 1800;
 
 const Figures = ({ rows }) => <dl className="figures">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 const Money = ({ label, ...p }) => <label>{label}<input inputMode="numeric" {...p} /></label>;
@@ -35,6 +36,7 @@ export function DutyCalculator({ onResult }) {
       </label>
       {(buyer === "home" || buyer === "invest") && <label className="check"><input type="checkbox" checked={foreign} onChange={(e) => change(price, buyer, e.target.checked)} /><span>I'm a foreign buyer</span></label>}
       <div role="status">{r && <Figures rows={[["Purchase price", money(r.value)], ["Estimated stamp duty", money(r.duty)], r.extra > 0 && ["Includes foreign buyer duty", money(r.extra)], r.saving > 0 && ["Saved by the concession", money(r.saving)]].filter(Boolean)} />}</div>
+      {r && onResult && <Jump>Get a free conveyancing quote</Jump>}
       {buyer === "first" && <p className="small">You need to meet the State Revenue Office's first home rules, including living there for at least 12 months.</p>}
       {buyer === "pension" && <p className="small">You need an eligible card and must meet the State Revenue Office's rules. You can't claim this and the first home saving on the same purchase.</p>}
       <p className="small">An estimate for Victoria, using rates checked on {RATES_CHECKED}. Buying off the plan can cut the duty further. Confirm the amount with your conveyancer or the <a href="https://www.sro.vic.gov.au/land-transfer-duty">State Revenue Office</a>.</p>
@@ -69,19 +71,19 @@ export function StampDuty() {
 export function ConveyancingCost() {
   const [side, setSide] = useState("Buying");
   const [type, setType] = useState("House");
-  const extras = [300, 900];
   return (
     <main className="wrap split even">
       <div>
         <h1>What does conveyancing cost in Melbourne?</h1>
-        <p className="lead">For a standard home, expect a conveyancer's fee of around {money(CONVEYANCING_FEE)}, whether you're buying or selling.</p>
+        <p className="lead">For a standard home, budget {money(CONVEYANCING_FEE)} to {money(CONVEYANCING_BUDGET)}, whether you're buying or selling.</p>
+        <Jump>Get a free quote</Jump>
         <div className="form">
           <h2>Cost estimate</h2>
           <div className="pair">
             <label>You're<select value={side} onChange={(e) => setSide(e.target.value)}><option>Buying</option><option>Selling</option></select></label>
             <label>Property<select value={type} onChange={(e) => setType(e.target.value)}><option>House</option><option>Unit or townhouse</option><option>Off the plan</option></select></label>
           </div>
-          <div role="status"><Figures rows={[["Conveyancer's fee", `around ${money(CONVEYANCING_FEE)}`], ["Searches and certificates, if charged separately", `${money(extras[0])} to ${money(extras[1])}`], ["Likely total", `${money(CONVEYANCING_FEE)} to ${money(CONVEYANCING_FEE + extras[1])}`]]} /></div>
+          <div role="status"><Figures rows={[["Conveyancer's fee", `around ${money(CONVEYANCING_FEE)}`], ["Allow for searches, certificates and other extras", `up to ${money(CONVEYANCING_BUDGET - CONVEYANCING_FEE)}`], ["Budget", `up to ${money(CONVEYANCING_BUDGET)}`]]} /></div>
           {side === "Selling" && <p className="small">Selling includes preparing your Section 32.{type === "Unit or townhouse" && " Your owners corporation charges for its certificate, so ask what it costs."}</p>}
           {side === "Buying" && <p className="small">Stamp duty is separate. <a href="/stamp-duty">Work out your stamp duty</a>.</p>}
           {type === "Off the plan" && <p className="small">Off-the-plan contracts are longer and take more work, so the fee is often higher.</p>}
@@ -97,13 +99,13 @@ export function ConveyancingCost() {
           <li>{side === "Buying" ? "Is checking a contract before I sign included?" : "Is preparing the Section 32 and contract included?"}</li>
         </ul>
       </div>
-      <LeadForm key={side} side={side} tool="Conveyancing cost estimate" notes={`${side}, ${type.toLowerCase()}, shown a fee of around ${money(CONVEYANCING_FEE)} plus possible extras`} />
+      <LeadForm key={side} side={side} tool="Conveyancing cost estimate" notes={`${side}, ${type.toLowerCase()}, shown a budget of ${money(CONVEYANCING_FEE)} to ${money(CONVEYANCING_BUDGET)}`} />
     </main>
   );
 }
 
 export function SellingCosts({ onResult }) {
-  const [f, setF] = useState({ price: "", rate: "2", marketing: "7,000", styling: "3,000", legal: CONVEYANCING_FEE.toLocaleString("en-AU"), loan: "500" });
+  const [f, setF] = useState({ price: "", rate: "2", marketing: "7,000", styling: "3,000", legal: CONVEYANCING_BUDGET.toLocaleString("en-AU"), loan: "500" });
   const work = (x) => {
     const price = toNumber(x.price), rate = parseFloat(x.rate);
     if (price < 50000 || !(rate >= 0 && rate <= 10)) return null;
@@ -125,6 +127,7 @@ export function SellingCosts({ onResult }) {
       </div>
       <Money label="Closing your home loan ($)" value={f.loan} onChange={set("loan")} />
       <div role="status">{r && <Figures rows={[["Agent commission", money(r.agent)], ["Total selling costs", money(r.total)], ["Left before your loan and any tax", money(r.left)]]} />}</div>
+      {r && <Jump>Speak to a conveyancer</Jump>}
       <p className="small">We've filled in rough starting figures. Melbourne commissions are commonly about 1.6% to 2.5% and can be negotiated. Marketing often runs from $3,000 to $8,000. Replace them with your own quotes, and check whether each one includes GST.</p>
     </div>
   );

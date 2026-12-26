@@ -11,9 +11,12 @@ await build({
 });
 const { render, PAGES, SITE } = (await import(pathToFileURL(tmp))).default;
 const shell = readFileSync("build/index.html", "utf8");
+const social = (path, p) => Object.entries({ "og:type": "website", "og:site_name": "Fair Offer", "og:locale": "en_AU", "og:title": p.title, "og:description": p.description, "og:url": SITE + path, "og:image": `${SITE}/share.png`, "og:image:width": "1200", "og:image:height": "630" })
+  .map(([k, v]) => `<meta property="${k}" content="${v}"/>`).join("") + '<meta name="twitter:card" content="summary_large_image"/>'
+  + (path === "/" ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Fair Offer", url: SITE })}</script>` : "");
 for (const [path, p] of Object.entries(PAGES)) {
   const html = shell
-    .replace(/<title>.*?<\/title>/, () => `<title>${p.title}</title><link rel="canonical" href="${SITE}${path}"/>`)
+    .replace(/<title>.*?<\/title>/, () => `<title>${p.title}</title><link rel="canonical" href="${SITE}${path}"/>${social(path, p)}`)
     .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + p.description)
     .replace('<div id="root"></div>', () => `<div id="root">${render(path)}</div>`);
   if (!html.includes("<h1")) throw new Error(`No content rendered for ${path}`);

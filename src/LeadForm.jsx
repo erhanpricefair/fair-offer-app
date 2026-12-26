@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { takeHandOff } from "./savedHomes";
 
 const CONTACT = process.env.REACT_APP_CONTACT_EMAIL;
@@ -14,6 +14,9 @@ export const hasPack = () => { try { return localStorage.getItem(PACK) === "1"; 
 const openPack = () => { try { localStorage.setItem(PACK, "1"); } catch { /* storage blocked: the pack still opens until they leave the page */ } };
 const campaign = () => { try { return sessionStorage.getItem("fo-campaign") || ""; } catch { return ""; } };
 
+// Phones only: jumps to the form, which sits below the page content there.
+export const Jump = ({ children }) => <p className="jump"><a className="btn" href="#quote">{children}</a></p>;
+
 // side: starts the form on "Buying" or "Selling". tool: which page or tool the lead came from. notes: their result, sent with the lead.
 export default function LeadForm({ side = "Buying", suburb = "", notes = "", tool = "", heading = "Get a free conveyancing quote", button = "Get my free quote", onSent }) {
   const [f, setF] = useState({ side, name: "", phone: "", email: "", suburb, stage: "", consent: false, updates: false, website: "" });
@@ -25,6 +28,8 @@ export default function LeadForm({ side = "Buying", suburb = "", notes = "", too
     const h = takeHandOff();
     if (h) { setF((x) => ({ ...x, suburb: h.suburb, stage: h.stage, side: "Buying" })); setAbout(h.notes); }
   }, []);
+  const done = useRef(null);
+  useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]); // the form shrinks, so bring the thank-you message into view
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   const included = about || notes;
 
@@ -43,16 +48,16 @@ export default function LeadForm({ side = "Buying", suburb = "", notes = "", too
   };
 
   if (status === "sent") return (
-    <div className="form done" role="status">
+    <div className="form done" id="quote" role="status" tabIndex={-1} ref={done}>
       <h2>Thanks, we've got your details.</h2>
       <p>A conveyancer will contact you on {f.phone}. {f.side === "Buying" ? "Don't sign anything new until you've spoken to them." : "Have your rates notices and any building permits handy."}</p>
-      <p className="small">Your reference is <strong>{reference}</strong>.</p>
+      <p className="small">Your reference is <strong>{reference}</strong>.{f.email && " We've emailed you what to have ready."}</p>
       {f.side === "Buying" ? <p><a href="/buyer-pack">Open your free buyer pack</a></p> : <p><a href="/section-32">See what goes into a Section 32</a></p>}
     </div>
   );
 
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="form" id="quote" onSubmit={submit}>
       <h2>{heading}</h2>
       {included && <p className="small">We'll include: {included}</p>}
       <fieldset className="sides"><legend>Are you buying or selling?</legend>

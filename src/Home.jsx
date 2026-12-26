@@ -1,5 +1,5 @@
 import { useState } from "react";
-import LeadForm from "./LeadForm";
+import LeadForm, { Jump } from "./LeadForm";
 import { BEDROOM_ADJUSTMENTS, LAND_ADJUSTMENTS, LAND_LABELS, findSuburb, fmt, cap, getPricePosition, getPoints, getRisks } from "./priceData";
 import { property, load, save } from "./savedHomes";
 
@@ -46,6 +46,7 @@ export default function Home() {
           <div><dt>Possible opening offer</dt><dd>{fmt(r.open)}</dd></div>
           <div><dt>Possible upper limit</dt><dd>{fmt(r.walk)}</dd></div>
         </dl>
+        <Jump>Get the contract checked</Jump>
         <p className="note">This is a rough guide built from fixed suburb figures that may be out of date. It isn't a valuation. Check recent sales before you decide on a price.</p>
         <p><button className="link" onClick={track}>Save to my property tracker</button></p>
         {error && <p role="alert">{error}</p>}
@@ -65,6 +66,7 @@ export default function Home() {
           <h1>Found a place in Melbourne? Check it before you sign.</h1>
           <p className="lead">See whether the asking price looks fair, then have a conveyancer check the contract before you make an offer or bid.</p>
           <p><a className="onDark" href="/contract-check">Skip to the contract check</a></p>
+          <p>Selling? <a className="onDark" href="/selling">Work out your selling costs</a></p>
         </div>
         <form className="form" onSubmit={analyse}>
           <h2>Is the asking price fair?</h2>
