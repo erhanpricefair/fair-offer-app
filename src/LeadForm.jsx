@@ -50,7 +50,7 @@ export default function LeadForm({ side = "Buying", suburb = "", notes = "", too
   if (status === "sent") return (
     <div className="form done" id="quote" role="status" tabIndex={-1} ref={done}>
       <h2>Thanks, we've got your details.</h2>
-      <p>A conveyancer will contact you on {f.phone}. {f.side === "Buying" ? "Don't sign anything new until you've spoken to them." : "Have your rates notices and any building permits handy."}</p>
+      <p>A conveyancer will contact you on {f.phone} and should mention Fair Offer. {f.side === "Buying" ? "Don't sign anything new until you've spoken to them." : "Have your rates notices and any building permits handy."}</p>
       <p className="small">Your reference is <strong>{reference}</strong>.{f.email && " We've emailed you what to have ready."}</p>
       {f.side === "Buying" ? <p><a href="/buyer-pack">Open your free buyer pack</a></p> : <p><a href="/section-32">See what goes into a Section 32</a></p>}
     </div>

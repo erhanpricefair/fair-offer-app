@@ -20,12 +20,12 @@ module.exports = async (req, res) => {
   const now = new Date();
   const reference = `FO-${now.toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "0")}`;
   const melbourne = now.toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
-  const text = [`Reference: ${reference}`, `Buying or selling: ${d.side}`, `Name: ${d.name}`, `Phone: ${d.phone}`, `Email: ${d.email || "Not given"}`, `Property suburb: ${d.suburb}`, `Timing: ${d.stage}`, `Their result: ${d.notes || "None"}`, `Came from: ${d.tool || "Website"} (page ${d.page || "/"})`, `Ad campaign: ${d.campaign || "None"}`, "", `Agreed to be contacted by a conveyancer: Yes, ${melbourne}`, `Agreed to tips by email from Fair Offer: ${updates ? "Yes" : "No"}`].join("\n");
+  const text = [`New enquiry from the Fair Offer website (fairofferapp.com.au).`, `${d.name} asked for a conveyancer to contact them about ${d.side === "Selling" ? "selling" : "buying"} a property. When you call, please say it's about their Fair Offer enquiry.`, "", `Reference: ${reference}`, `Buying or selling: ${d.side}`, `Name: ${d.name}`, `Phone: ${d.phone}`, `Email: ${d.email || "Not given"}`, `Property suburb: ${d.suburb}`, `Timing: ${d.stage}`, `Their result: ${d.notes || "None"}`, `Came from: ${d.tool || "Website"} (page ${d.page || "/"})`, `Ad campaign: ${d.campaign || "None"}`, "", `Agreed to be contacted by a conveyancer: Yes, ${melbourne}`, `Agreed to tips by email from Fair Offer: ${updates ? "Yes" : "No"}`].join("\n");
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: LEAD_FROM, to: LEAD_TO.split(",").map((x) => x.trim()).filter(Boolean), subject: `${d.side} lead ${reference}: ${d.suburb}, ${d.stage}`, text, ...(d.email && { reply_to: d.email }) }),
+      body: JSON.stringify({ from: LEAD_FROM, to: LEAD_TO.split(",").map((x) => x.trim()).filter(Boolean), subject: `Fair Offer: ${d.side.toLowerCase()} enquiry ${reference}, ${d.suburb}, ${d.stage}`, text, ...(d.email && { reply_to: d.email }) }),
     });
     if (!r.ok) { console.error("Lead email failed", r.status); return res.status(502).json({ error: "Not sent" }); }
   } catch { console.error("Lead email failed: network"); return res.status(502).json({ error: "Not sent" }); }
@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
     const c = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(4000),
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: LEAD_FROM, to: [d.email], subject: "We've got your Fair Offer request", text: ["Thanks for your request. A conveyancer we work with will contact you about your property.", "", "It helps to have these ready:", ...ready.map((x) => `- ${x}`), "", d.side === "Selling" ? "A buyer must be given your Section 32 before they sign." : "If you haven't signed yet, wait until the contract has been checked.", "", `Your reference is ${reference}.`, "", "Fair Offer", "https://fairofferapp.com.au", "", "You're getting this because this address was entered in our form. If that wasn't you, you can ignore this email."].join("\n") }),
+      body: JSON.stringify({ from: LEAD_FROM, to: [d.email], subject: "We've got your Fair Offer request", text: ["Thanks for your request. A conveyancer we work with will contact you about your property, and should mention Fair Offer.", "", "It helps to have these ready:", ...ready.map((x) => `- ${x}`), "", d.side === "Selling" ? "A buyer must be given your Section 32 before they sign." : "If you haven't signed yet, wait until the contract has been checked.", "", `Your reference is ${reference}.`, "", "Fair Offer", "https://fairofferapp.com.au", "", "You're getting this because this address was entered in our form. If that wasn't you, you can ignore this email."].join("\n") }),
     });
     if (!c.ok) console.error("Confirmation email failed", c.status);
   } catch { console.error("Confirmation email failed: network"); }
